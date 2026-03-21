@@ -1,0 +1,12 @@
+apiVersion: v2
+name: tailbridge
+description: Cross-tailnet TCP bridge using Tailscale VIP services
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/rajsinghtech/tailbridge
+sources:
+  - https://github.com/rajsinghtech/tailbridge
+maintainers:
+  - name: Raj Singh
+    email: rajsinghcpre@gmail.com

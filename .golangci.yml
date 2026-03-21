@@ -1,0 +1,16 @@
+version: "2"
+
+linters:
+  default: standard
+  settings:
+    errcheck:
+      exclude-functions:
+        - (net.Conn).Close
+        - (net.Conn).SetReadDeadline
+        - (net.Conn).SetWriteDeadline
+        - (*net.TCPConn).CloseWrite
+        - fmt.Sscan
+        - io.Copy
+        - (net.Listener).Close
+        - (*github.com/rajsinghtech/tailbridge/internal/bridge.DNSServer).ListenAndServeUDP
+        - (*github.com/rajsinghtech/tailbridge/internal/bridge.DNSServer).Shutdown

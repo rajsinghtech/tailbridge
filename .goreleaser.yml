@@ -1,0 +1,69 @@
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: tailbridge
+    main: ./cmd/tailbridge
+    binary: tailbridge
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - "-s -w"
+
+archives:
+  - id: tailbridge
+    name_template: "{{ .Binary }}-{{ .Tag }}-{{ .Os }}-{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
+release:
+  header: |
+    ## Installation
+
+    ### Homebrew
+    ```bash
+    brew install rajsinghtech/tap/tailbridge
+    ```
+
+    ### Docker
+    ```bash
+    docker pull ghcr.io/rajsinghtech/tailbridge:{{ .Tag }}
+    ```
+
+    ### Binary
+    Download the appropriate binary for your platform from the assets below.
+
+    See the [README](https://github.com/rajsinghtech/tailbridge) for configuration details.
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+brews:
+  - name: tailbridge
+    ids:
+      - tailbridge
+    repository:
+      owner: rajsinghtech
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    commit_author:
+      name: Raj Singh
+      email: rajsinghcpre@gmail.com
+    homepage: "https://github.com/rajsinghtech/tailbridge"
+    description: "Cross-tailnet TCP bridge using Tailscale VIP services"
+    license: "MIT"

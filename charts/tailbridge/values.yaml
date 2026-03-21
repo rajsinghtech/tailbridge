@@ -1,0 +1,61 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/rajsinghtech/tailbridge
+  pullPolicy: IfNotPresent
+  tag: ""  # defaults to appVersion
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Bridge configuration (rendered as config.yaml)
+# Use $${VAR} syntax for env var expansion (double $ escapes FluxCD substitution)
+config:
+  bridge:
+    tailnets: {}
+    #  tailnet1:
+    #    clientId: ${TAILNET1_CLIENT_ID}
+    #    clientSecret: ${TAILNET1_CLIENT_SECRET}
+    #    tags: ["tag:bridge"]
+    directions: {}
+    #  "tailnet1>tailnet2":
+    #    serviceTags: ["tag:bridge-svc"]
+    #    dns:
+    #      enabled: true
+    #      splitDns: true
+    rules: []
+    #  - from: tailnet1
+    #    to: tailnet2
+    #    discover:
+    #      tags: ["tag:server"]
+    #      ports: [22, 80, 443]
+    pollInterval: 30s
+    dialTimeout: 10s
+
+# Extra environment variables (typically from secrets)
+env: []
+#  - name: TAILNET1_CLIENT_ID
+#    valueFrom:
+#      secretKeyRef:
+#        name: tailbridge-credentials
+#        key: tailnet1_client_id
+
+# Create a secret with credentials (alternative to env)
+secret:
+  create: false
+  data: {}
+  #  tailnet1_client_id: ""
+  #  tailnet1_client_secret: ""
+
+logLevel: info
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
