@@ -3,32 +3,19 @@
 Cross-tailnet TCP bridge. Makes machines on one Tailscale tailnet reachable from another using [VIP services](https://tailscale.com/kb/1552/tailscale-services).
 
 ```mermaid
-flowchart TD
-    subgraph src["Source Tailnet"]
-        machines["web-1, db-1\n(tag:server)"]
+flowchart LR
+    subgraph src["Tailnet 1"]
+        machines["web-1\ndb-1"]
     end
 
-    subgraph tb["tailbridge"]
-        direction LR
-        discover["Discover\nDevices API"]
-        forward["TCP Forward\nvia WireGuard"]
-        dns_srv["DNS Server\nport 53"]
+    tb["tailbridge"]
+
+    subgraph dst["Tailnet 2"]
+        client["your laptop"]
     end
 
-    subgraph dst["Destination Tailnet"]
-        vips["VIP Services\nsvc:web-1-... :80\nsvc:db-1-... :5432"]
-        dns_cfg["Split-DNS\n*.source.ts.net → bridge DNS"]
-        client["Client"]
-    end
-
-    machines --> discover
-    discover --> vips
-    client -->|"web-1.source.ts.net"| dns_cfg
-    dns_cfg --> dns_srv
-    dns_srv -->|"VIP address"| client
-    client -->|"TCP connect"| vips
-    vips --> forward
-    forward --> machines
+    machines <-->|"WireGuard"| tb
+    tb <-->|"WireGuard"| client
 ```
 
 tailbridge runs two [tsnet](https://pkg.go.dev/tailscale.com/tsnet) servers in one process, each joined to a different tailnet. It discovers machines by tag on the source tailnet, creates a VIP service for each on the destination tailnet, and forwards TCP connections through the source tailnet's WireGuard tunnel. An integrated DNS server resolves original FQDNs to VIP addresses, with automatic split-DNS configuration so clients use original hostnames transparently.
