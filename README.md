@@ -3,19 +3,27 @@
 Cross-tailnet TCP bridge. Makes machines on one Tailscale tailnet reachable from another using [VIP services](https://tailscale.com/kb/1552/tailscale-services).
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph src["Tailnet 1"]
-        machines["web-1\ndb-1"]
+        machines["web-1\ndb-1\n(your servers)"]
     end
 
-    tb["tailbridge"]
+    subgraph tb["tailbridge"]
+        direction LR
+        discover["discovers\nnew machines"]
+        proxy["forwards\ntraffic"]
+    end
 
     subgraph dst["Tailnet 2"]
-        client["your laptop"]
+        access["web-1.tailnet1.ts.net\ndb-1.tailnet1.ts.net"]
+        client["client"]
     end
 
-    machines <-->|"WireGuard"| tb
-    tb <-->|"WireGuard"| client
+    machines --> discover
+    discover -->|"creates access points"| access
+    client -->|"connects by name"| access
+    access --> proxy
+    proxy --> machines
 ```
 
 tailbridge runs two [tsnet](https://pkg.go.dev/tailscale.com/tsnet) servers in one process, each joined to a different tailnet. It discovers machines by tag on the source tailnet, creates a VIP service for each on the destination tailnet, and forwards TCP connections through the source tailnet's WireGuard tunnel. An integrated DNS server resolves original FQDNs to VIP addresses, with automatic split-DNS configuration so clients use original hostnames transparently.
