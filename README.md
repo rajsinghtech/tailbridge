@@ -2,6 +2,28 @@
 
 Cross-tailnet TCP bridge. Makes machines on one Tailscale tailnet reachable from another using [VIP services](https://tailscale.com/kb/1552/tailscale-services).
 
+## Why tailbridge?
+
+Tailscale's zero-trust networking is great within a single organization, but you'll hit a wall when two separate tailnets need to talk. You can't just route between them — each tailnet is its own trust boundary with its own ACLs, keys, and DNS.
+
+tailbridge runs **inside both tailnets at once** and proxies TCP traffic across the boundary, with full name resolution. No firewall rules, no VPN peering, no IP conflicts.
+
+## Who uses this
+
+**Platform / SRE teams at companies with multiple Tailscale accounts**
+Many orgs end up with multiple tailnets: prod vs. dev/staging, acquired subsidiaries, or separate accounts per business unit. tailbridge lets you expose specific services from one tailnet to another without merging them.
+
+**Managed service providers (MSPs)**
+An MSP can join a customer's tailnet as a bridge endpoint and expose selected customer services into the MSP's operations tailnet. Engineers get access via familiar hostnames without being full members of the customer network.
+
+**Compliance-driven segmentation**
+OT/IoT devices, payment systems, or HIPAA-scoped services live on an isolated tailnet by policy. tailbridge exposes only the ports you specify to an adjacent tailnet, preserving the isolation boundary while enabling controlled access.
+
+**Cross-org collaboration**
+A company doing a joint project with a partner can expose specific internal services into the partner's tailnet for the duration of the engagement — scoped by tag, port, and direction.
+
+---
+
 ```mermaid
 flowchart TD
     subgraph src["Tailnet 1"]
