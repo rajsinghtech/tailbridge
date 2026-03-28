@@ -6,7 +6,7 @@ require (
 	github.com/miekg/dns v1.1.72
 	github.com/pires/go-proxyproto v0.11.0
 	gopkg.in/yaml.v3 v3.0.1
-	tailscale.com v1.96.3
+	tailscale.com v1.96.5
 	tailscale.com/client/tailscale/v2 v2.9.0
 )
 
